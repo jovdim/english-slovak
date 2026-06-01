@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slovak ⇄ English Translator</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel-2:#1d212b; --line:#2a2f3a;
+    --text:#e8eaed; --muted:#9aa3b2; --accent:#4f8cff; --accent-2:#6ad29a;
+    --danger:#ff6b6b; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:linear-gradient(180deg,#0f1115,#0c0e12);
+    color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    display:flex; flex-direction:column; align-items:center; padding:24px 16px 40px;
+  }
+  .wrap{width:100%; max-width:980px}
+  header{text-align:center; margin-bottom:18px}
+  h1{font-size:22px; margin:0 0 4px; font-weight:650; letter-spacing:.2px}
+  .sub{color:var(--muted); font-size:13px}
+
+  .bar{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    margin:0 auto 16px; padding:8px; background:var(--panel); border:1px solid var(--line);
+    border-radius:999px; width:fit-content;
+  }
+  .dir{display:flex; align-items:center; gap:10px; font-weight:600; padding:6px 12px}
+  .lang{display:inline-flex; align-items:center; gap:7px}
+  .flag{font-size:18px}
+  .arrow{color:var(--accent); font-size:18px}
+  .swap{
+    border:1px solid var(--line); background:var(--panel-2); color:var(--text);
+    width:38px; height:38px; border-radius:50%; cursor:pointer; font-size:16px;
+    display:grid; place-items:center; transition:.15s;
+  }
+  .swap:hover{border-color:var(--accent); color:var(--accent); transform:rotate(180deg)}
+  .auto{
+    font-size:12px; color:var(--muted); cursor:pointer; user-select:none;
+    border:1px solid var(--line); padding:6px 10px; border-radius:999px; background:var(--panel-2);
+  }
+  .auto.on{color:var(--accent-2); border-color:rgba(106,210,154,.4)}
+
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:760px){ .grid{grid-template-columns:1fr} .swap:hover{transform:none} }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    display:flex; flex-direction:column; min-height:260px; overflow:hidden;
+  }
+  .phead{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; border-bottom:1px solid var(--line); font-size:13px; color:var(--muted);
+  }
+  .phead .name{font-weight:600; color:var(--text)}
+  textarea, .out{
+    flex:1; width:100%; border:0; outline:0; resize:none; background:transparent;
+    color:var(--text); padding:16px; font-size:17px; line-height:1.55; font-family:inherit;
+  }
+  .out{overflow:auto; white-space:pre-wrap; word-break:break-word}
+  .out.placeholder{color:var(--muted)}
+  textarea::placeholder{color:var(--muted)}
+  .pfoot{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:8px 12px; border-top:1px solid var(--line); font-size:12px; color:var(--muted);
+  }
+  .btn{
+    border:1px solid var(--line); background:var(--panel-2); color:var(--text);
+    padding:6px 12px; border-radius:9px; cursor:pointer; font-size:13px; transition:.15s;
+  }
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.5; cursor:default}
+  .btn.ok{border-color:var(--accent-2); color:var(--accent-2)}
+
+  .spinner{
+    width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--accent);
+    border-radius:50%; animation:spin .7s linear infinite; display:none;
+  }
+  .spinner.show{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .err{color:var(--danger); font-size:12px; min-height:16px; text-align:center; margin-top:10px}
+  .tip{color:var(--muted); font-size:12px; text-align:center; margin-top:16px}
+  .tip kbd{background:var(--panel-2); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:11px}
+
+  .meaning{
+    margin-top:14px; background:var(--panel); border:1px dashed var(--line);
+    border-radius:var(--radius); padding:12px 16px;
+  }
+  .mhead{
+    font-size:12px; color:var(--accent-2); font-weight:600;
+    display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px;
+  }
+  .mbody{font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:break-word; opacity:.92}
+
+  details{margin-top:14px; text-align:center}
+  summary{color:var(--muted); font-size:12px; cursor:pointer}
+  .emailrow{margin-top:10px; display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap}
+  .emailrow input{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:7px 10px; border-radius:9px; font-size:13px; min-width:220px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Slovak ⇄ English Translator</h1>
+    <div class="sub">Paste a Slovak message to read it in English. Write in English to send it in Slovak. The language is detected for you.</div>
+  </header>
+
+  <div class="bar">
+    <div class="dir">
+      <span class="lang" id="fromLang">Slovak</span>
+      <span class="arrow">→</span>
+      <span class="lang" id="toLang">English</span>
+    </div>
+    <button class="swap" id="swap" title="Swap direction">⇄</button>
+    <span class="auto on" id="autoToggle" title="Toggle automatic language detection">Auto-detect: ON</span>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="phead">
+        <span class="name" id="inName">Slovak</span>
+        <span id="charCount">0</span>
+      </div>
+      <textarea id="input" placeholder="Paste or type your message here…" autofocus></textarea>
+      <div class="pfoot">
+        <button class="btn" id="clearBtn">Clear</button>
+        <button class="btn primary" id="translateBtn">Translate</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="phead">
+        <span class="name" id="outName">English</span>
+        <span class="spinner" id="spinner"></span>
+      </div>
+      <div class="out placeholder" id="output">Translation will appear here…</div>
+      <div class="pfoot">
+        <span id="outInfo"></span>
+        <button class="btn" id="copyBtn">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="meaning" id="meaning" style="display:none">
+    <div class="mhead">
+      <span>What this Slovak says, in English:</span>
+      <span class="spinner" id="spinner2"></span>
+    </div>
+    <div class="mbody" id="meaningBody"></div>
+  </div>
+
+  <div class="err" id="error"></div>
+  <div class="tip">Translates automatically as you type. Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to translate instantly.</div>
+
+  <details>
+    <summary>Translating a lot? Optionally raise the free daily limit</summary>
+    <div class="emailrow">
+      <input type="email" id="email" placeholder="your@email.com (optional)" />
+      <button class="btn" id="saveEmail">Save</button>
+      <span id="emailMsg" style="font-size:12px;color:var(--muted)"></span>
+    </div>
+    <div class="tip" style="margin-top:8px">Adding an email (no signup) increases the free MyMemory daily quota. Stored only in your browser.</div>
+  </details>
+</div>
+
+<script>
+const API = 'https://api.mymemory.translated.net/get';
+
+const LANGS = {
+  sk: { name:'Slovak' },
+  en: { name:'English' },
+};
+
+// Distinctive words (ambiguous ones like "a/to/do/i" are intentionally excluded).
+const SK = new Set(('je som ste sme su ako co ze ale aj alebo tak uz este len prosim prosime '
+ +'dakujem dakujeme vdaka dobry dobre den dobru ahoj cau ano nie mam mate mas mozem mozete '
+ +'budem bude budeme nemam kde preco ktory ktora ktore nase vase vasej vasu nasa potrebujem '
+ +'faktura faktury objednavka objednavku dodanie cena ceny platba tovar pozdravom srdecne '
+ +'velmi tiez tu tam toto tato tento kedy nieco vsetko este viac peniaze termin').split(' '));
+
+const EN = new Set(('the is are you and of that have it for not on with this but your please '
+ +'thanks thank hello will would can could we they from what when where which there here '
+ +'order price invoice delivery payment regards best dear about would should send message '
+ +'need want know about because also very more money date goods product').split(' '));
+
+function detectLang(text){
+  const t = text.toLowerCase();
+  const hasDia = /[áäčďéíĺľňóôŕšťúýž]/.test(t);
+  const words = t.split(/[^a-zà-ž]+/).filter(Boolean);
+  let sk = 0, en = 0;
+  for (const w of words){ if (SK.has(w)) sk++; if (EN.has(w)) en++; }
+  if (hasDia) sk += 3;
+  if (sk === en) return hasDia ? 'sk' : 'en';
+  return sk > en ? 'sk' : 'en';
+}
+
+// State
+let from = 'sk', to = 'en', auto = true;
+
+const $ = id => document.getElementById(id);
+const input = $('input'), output = $('output'), spinner = $('spinner');
+const errorEl = $('error'), outInfo = $('outInfo'), charCount = $('charCount');
+const meaning = $('meaning'), meaningBody = $('meaningBody'), spinner2 = $('spinner2');
+
+function renderDirection(){
+  $('fromLang').textContent = LANGS[from].name;
+  $('toLang').textContent   = LANGS[to].name;
+  $('inName').textContent   = LANGS[from].name;
+  $('outName').textContent  = LANGS[to].name;
+  const at = $('autoToggle');
+  at.classList.toggle('on', auto);
+  at.textContent = 'Auto-detect: ' + (auto ? 'ON' : 'OFF');
+}
+
+function setDirection(f){ from = f; to = (f === 'sk' ? 'en' : 'sk'); renderDirection(); }
+
+// HTML entity decode (MyMemory may return &#39; etc.)
+const decoder = document.createElement('textarea');
+function decode(s){ decoder.innerHTML = s; return decoder.value; }
+
+// Split long text into <=450 char chunks on sentence boundaries (free API limit).
+function chunkText(text, max = 450){
+  if (text.length <= max) return [text];
+  const pieces = text.match(/[^.!?\n]*[.!?\n]+|[^.!?\n]+$/g) || [text];
+  const out = []; let cur = '';
+  for (const p of pieces){
+    if (p.length > max){
+      if (cur){ out.push(cur); cur = ''; }
+      for (let i = 0; i < p.length; i += max) out.push(p.slice(i, i + max));
+    } else if ((cur + p).length > max){
+      out.push(cur); cur = p;
+    } else cur += p;
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+function getEmail(){ return localStorage.getItem('mm_email') || ''; }
+
+async function translateChunk(text, f, t){
+  const email = getEmail();
+  let url = `${API}?q=${encodeURIComponent(text)}&langpair=${f}|${t}`;
+  if (email) url += `&de=${encodeURIComponent(email)}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('Network error (' + res.status + ')');
+  const data = await res.json();
+  if (data.quotaFinished){                      // service says the daily free limit is used up
+    throw new Error('Daily free limit reached. Add an email below to raise it, or try again tomorrow.');
+  }
+  const tr = data?.responseData?.translatedText || '';
+  if (/MYMEMORY WARNING|YOU USED ALL|INVALID|QUERY LENGTH LIMIT/i.test(tr)){
+    throw new Error(tr.includes('USED ALL')
+      ? 'Daily free limit reached. Add an email below to raise it, or try again tomorrow.'
+      : tr);
+  }
+  return decode(tr);
+}
+
+let reqId = 0;
+async function translate(){
+  const text = input.value.trim();
+  errorEl.textContent = '';
+  if (!text){
+    output.textContent = 'Translation will appear here…';
+    output.classList.add('placeholder');
+    outInfo.textContent = '';
+    meaning.style.display = 'none';
+    return;
+  }
+  if (auto) setDirection(detectLang(text));
+
+  const myId = ++reqId;
+  spinner.classList.add('show');
+  try{
+    const chunks = chunkText(text);
+    const results = [];
+    for (const c of chunks){
+      const r = await translateChunk(c, from, to);
+      if (myId !== reqId) return;            // a newer request superseded this one
+      results.push(r);
+    }
+    if (myId !== reqId) return;
+    const translated = results.join('');
+    output.textContent = translated;
+    output.classList.remove('placeholder');
+    outInfo.textContent = `${LANGS[from].name} → ${LANGS[to].name}`;
+
+    // Double-check: only when the output is Slovak (a message you're about to send).
+    // Translate that Slovak back into English so you can verify the meaning.
+    if (to === 'sk'){
+      meaning.style.display = 'block';
+      meaningBody.textContent = '';
+      spinner2.classList.add('show');
+      try{
+        const back = [];
+        for (const c of chunkText(translated)){
+          const r = await translateChunk(c, to, from);   // sk → en
+          if (myId !== reqId) return;
+          back.push(r);
+        }
+        if (myId !== reqId) return;
+        meaningBody.textContent = back.join('');
+      } catch {
+        meaningBody.textContent = '(could not load the double-check)';
+      } finally {
+        if (myId === reqId) spinner2.classList.remove('show');
+      }
+    } else {
+      meaning.style.display = 'none';
+    }
+  } catch (e){
+    if (myId === reqId) errorEl.textContent = e.message || 'Translation failed.';
+  } finally{
+    if (myId === reqId) spinner.classList.remove('show');
+  }
+}
+
+// Debounced auto-translate
+let timer;
+function schedule(delay = 650){ clearTimeout(timer); timer = setTimeout(translate, delay); }
+
+input.addEventListener('input', () => {
+  charCount.textContent = input.value.length;
+  if (auto && input.value.trim()) setDirection(detectLang(input.value));
+  schedule();
+});
+input.addEventListener('paste', () => setTimeout(() => { schedule(120); }, 0));
+input.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); clearTimeout(timer); translate(); }
+});
+
+$('translateBtn').addEventListener('click', () => { clearTimeout(timer); translate(); });
+
+$('swap').addEventListener('click', () => {
+  auto = false;                 // manual swap turns auto off
+  setDirection(to);             // flip
+  translate();
+});
+
+$('autoToggle').addEventListener('click', () => {
+  auto = !auto;
+  renderDirection();
+  if (auto && input.value.trim()){ setDirection(detectLang(input.value)); translate(); }
+});
+
+$('clearBtn').addEventListener('click', () => {
+  input.value = ''; charCount.textContent = '0';
+  output.textContent = 'Translation will appear here…';
+  output.classList.add('placeholder'); outInfo.textContent = ''; errorEl.textContent = '';
+  meaning.style.display = 'none';
+  input.focus();
+});
+
+$('copyBtn').addEventListener('click', async () => {
+  const txt = output.classList.contains('placeholder') ? '' : output.textContent;
+  if (!txt) return;
+  try{
+    await navigator.clipboard.writeText(txt);
+    const b = $('copyBtn'); b.textContent = 'Copied'; b.classList.add('ok');
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('ok'); }, 1400);
+  } catch { errorEl.textContent = 'Could not copy automatically. Please select the text and copy it manually.'; }
+});
+
+// Optional email to raise free quota
+$('email').value = getEmail();
+$('saveEmail').addEventListener('click', () => {
+  const v = $('email').value.trim();
+  if (v) localStorage.setItem('mm_email', v); else localStorage.removeItem('mm_email');
+  $('emailMsg').textContent = 'Saved.';
+  setTimeout(() => $('emailMsg').textContent = '', 1500);
+});
+
+renderDirection();
+</script>
+</body>
+</html>
